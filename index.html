@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AbletonClaude — AI Music Production Assistant</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --claude-orange: #E07A3A;
+    --claude-warm: #D4845A;
+    --claude-light: #F5E6D8;
+    --claude-cream: #FDF8F4;
+    --claude-dark: #1A1714;
+    --claude-mid: #2D2923;
+    --claude-text: #3D3730;
+    --claude-muted: #8C8278;
+    --glass: rgba(255,255,255,0.7);
+    --gradient: linear-gradient(135deg, #E07A3A, #C4572A, #D4845A);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--claude-cream);
+    color: var(--claude-text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    background: rgba(253,248,244,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(224,122,58,0.1);
+    padding: 0 2rem;
+  }
+  .nav-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 1.15rem; color: var(--claude-dark);
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--gradient);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 14px;
+  }
+  .nav-links { display: flex; gap: 2rem; align-items: center; }
+  .nav-links a {
+    color: var(--claude-muted); text-decoration: none;
+    font-size: 0.9rem; font-weight: 500; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--claude-dark); }
+  .btn-primary {
+    background: var(--gradient); color: #fff;
+    border: none; padding: 10px 24px; border-radius: 10px;
+    font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(224,122,58,0.3);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 140px 2rem 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 800px; height: 800px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(224,122,58,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(224,122,58,0.1);
+    border: 1px solid rgba(224,122,58,0.2);
+    border-radius: 50px; padding: 6px 18px;
+    font-size: 0.82rem; font-weight: 600; color: var(--claude-orange);
+    margin-bottom: 2rem;
+  }
+  .hero-badge .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--claude-orange);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 4.2rem);
+    font-weight: 800; line-height: 1.1;
+    color: var(--claude-dark);
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.03em;
+  }
+  .hero h1 span {
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 1.2rem; color: var(--claude-muted);
+    max-width: 600px; margin: 0 auto 2.5rem;
+  }
+  .hero-buttons {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+  }
+  .btn-secondary {
+    background: transparent;
+    border: 2px solid rgba(224,122,58,0.3);
+    color: var(--claude-dark); padding: 10px 24px;
+    border-radius: 10px; font-weight: 600; font-size: 0.9rem;
+    cursor: pointer; transition: all 0.2s; text-decoration: none;
+  }
+  .btn-secondary:hover {
+    border-color: var(--claude-orange);
+    background: rgba(224,122,58,0.05);
+  }
+
+  /* ── DEMO WINDOW ── */
+  .demo-section {
+    max-width: 1000px; margin: 0 auto 100px;
+    padding: 0 2rem;
+  }
+  .demo-window {
+    background: var(--claude-dark);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(26,23,20,0.25);
+  }
+  .demo-titlebar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 18px;
+    background: rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .demo-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+  }
+  .demo-dot.r { background: #ff5f57; }
+  .demo-dot.y { background: #febc2e; }
+  .demo-dot.g { background: #28c840; }
+  .demo-titlebar span {
+    margin-left: 12px; font-size: 0.8rem; color: rgba(255,255,255,0.4);
+    font-weight: 500;
+  }
+  .demo-body {
+    display: grid; grid-template-columns: 1fr 1fr;
+    min-height: 420px;
+  }
+  /* Chat Side */
+  .demo-chat {
+    padding: 24px;
+    display: flex; flex-direction: column;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  .demo-chat-header {
+    font-size: 0.75rem; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--claude-orange);
+    font-weight: 600; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .chat-messages {
+    flex: 1; display: flex; flex-direction: column; gap: 12px;
+    overflow-y: auto;
+  }
+  .msg {
+    padding: 12px 16px; border-radius: 12px;
+    font-size: 0.85rem; line-height: 1.5;
+    animation: fadeUp 0.5s ease both;
+    max-width: 95%;
+  }
+  .msg.user {
+    background: rgba(224,122,58,0.15);
+    color: #e8c4a8;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+  .msg.ai {
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.8);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+  .msg.ai .label {
+    font-size: 0.7rem; font-weight: 600;
+    color: var(--claude-orange); margin-bottom: 4px;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .chat-input-bar {
+    margin-top: 16px;
+    display: flex; gap: 8px;
+  }
+  .chat-input-bar input {
+    flex: 1; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 10px 14px;
+    color: #fff; font-size: 0.85rem; outline: none;
+    font-family: inherit;
+  }
+  .chat-input-bar input::placeholder { color: rgba(255,255,255,0.25); }
+  .chat-input-bar button {
+    background: var(--claude-orange);
+    border: none; border-radius: 10px; padding: 0 16px;
+    cursor: pointer; color: #fff; font-size: 1rem;
+    transition: background 0.2s;
+  }
+  .chat-input-bar button:hover { background: #c4572a; }
+
+  /* DAW Visualizer Side */
+  .demo-daw {
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .daw-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .daw-header span {
+    font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 0.1em; color: rgba(255,255,255,0.3);
+    font-weight: 600;
+  }
+  .daw-bpm {
+    font-size: 0.75rem; font-weight: 700;
+    color: var(--claude-orange);
+    font-variant-numeric: tabular-nums;
+  }
+  .track-row {
+    display: flex; align-items: center; gap: 8px;
+    height: 36px;
+  }
+  .track-label {
+    width: 70px; font-size: 0.7rem; color: rgba(255,255,255,0.5);
+    font-weight: 500; text-align: right; flex-shrink: 0;
+  }
+  .track-bar {
+    flex: 1; height: 28px; border-radius: 6px;
+    position: relative; overflow: hidden;
+  }
+  .track-bar .fill {
+    position: absolute; top: 0; left: 0; height: 100%;
+    border-radius: 6px;
+    animation: growIn 1.2s ease both;
+  }
+  @keyframes growIn {
+    from { width: 0 !important; }
+  }
+  .track-bar .waveform {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    opacity: 0.3;
+  }
+  .track-drums .fill { background: #E07A3A; width: 85%; animation-delay: 0.1s; }
+  .track-bass .fill { background: #C4572A; width: 72%; animation-delay: 0.3s; }
+  .track-keys .fill { background: #D4845A; width: 60%; animation-delay: 0.5s; }
+  .track-melody .fill { background: #e8a87c; width: 90%; animation-delay: 0.7s; }
+  .track-pad .fill { background: #c9956b; width: 55%; animation-delay: 0.9s; }
+  .track-fx .fill { background: #b8724a; width: 40%; animation-delay: 1.1s; }
+  .track-vocals .fill { background: #d09070; width: 68%; animation-delay: 1.3s; }
+
+  .daw-transport {
+    margin-top: auto;
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+  }
+  .transport-btn {
+    width: 32px; height: 32px; border-radius: 8px;
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; transition: all 0.2s;
+  }
+  .transport-play {
+    background: var(--claude-orange); color: #fff;
+  }
+  .transport-play:hover { background: #c4572a; }
+  .transport-stop {
+    background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5);
+  }
+  .transport-time {
+    font-size: 0.8rem; color: rgba(255,255,255,0.4);
+    font-variant-numeric: tabular-nums; font-weight: 600;
+    margin-left: auto;
+  }
+
+  /* ── COMPARISON BANNER ── */
+  .comparison {
+    max-width: 1000px; margin: 0 auto 100px;
+    padding: 0 2rem;
+  }
+  .comparison-card {
+    background: var(--claude-dark);
+    border-radius: 16px; padding: 48px;
+    color: #fff; position: relative; overflow: hidden;
+  }
+  .comparison-card::after {
+    content: ''; position: absolute;
+    top: -100px; right: -100px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(224,122,58,0.15), transparent);
+  }
+  .comparison-card h2 {
+    font-size: 1.8rem; font-weight: 700;
+    margin-bottom: 0.5rem; position: relative; z-index: 1;
+  }
+  .comparison-card h2 span { color: var(--claude-orange); }
+  .comparison-card p {
+    color: rgba(255,255,255,0.5); margin-bottom: 2rem;
+    position: relative; z-index: 1;
+  }
+  .comp-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1px; background: rgba(255,255,255,0.06);
+    border-radius: 12px; overflow: hidden;
+    position: relative; z-index: 1;
+  }
+  .comp-col-header {
+    padding: 16px 20px;
+    font-size: 0.8rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    background: rgba(255,255,255,0.04);
+  }
+  .comp-col-header.them { color: rgba(255,255,255,0.4); }
+  .comp-col-header.us { color: var(--claude-orange); }
+  .comp-row {
+    padding: 12px 20px;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.6);
+    background: rgba(255,255,255,0.02);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .comp-row .check { color: var(--claude-orange); font-weight: 700; }
+  .comp-row .x { color: rgba(255,255,255,0.2); }
+  .comp-row.ours { color: rgba(255,255,255,0.85); }
+
+  /* ── FEATURES ── */
+  .features {
+    max-width: 1200px; margin: 0 auto 100px;
+    padding: 0 2rem;
+  }
+  .section-label {
+    text-align: center;
+    font-size: 0.8rem; text-transform: uppercase;
+    letter-spacing: 0.15em; color: var(--claude-orange);
+    font-weight: 600; margin-bottom: 1rem;
+  }
+  .section-title {
+    text-align: center; font-size: 2.4rem;
+    font-weight: 800; color: var(--claude-dark);
+    margin-bottom: 0.75rem; letter-spacing: -0.02em;
+  }
+  .section-sub {
+    text-align: center; color: var(--claude-muted);
+    max-width: 550px; margin: 0 auto 3.5rem;
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+  .feature-card {
+    background: #fff;
+    border: 1px solid rgba(224,122,58,0.08);
+    border-radius: 16px; padding: 32px;
+    transition: all 0.3s;
+  }
+  .feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(224,122,58,0.1);
+    border-color: rgba(224,122,58,0.2);
+  }
+  .feature-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: rgba(224,122,58,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; margin-bottom: 1rem;
+  }
+  .feature-card h3 {
+    font-size: 1.05rem; font-weight: 700;
+    color: var(--claude-dark); margin-bottom: 0.5rem;
+  }
+  .feature-card p {
+    font-size: 0.88rem; color: var(--claude-muted); line-height: 1.6;
+  }
+  .feature-card .tag {
+    display: inline-block; margin-top: 12px;
+    font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.08em; padding: 4px 10px;
+    border-radius: 50px;
+  }
+  .tag-new {
+    background: rgba(224,122,58,0.12); color: var(--claude-orange);
+  }
+  .tag-exclusive {
+    background: rgba(40,200,64,0.1); color: #28c840;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .how-it-works {
+    max-width: 900px; margin: 0 auto 100px; padding: 0 2rem;
+  }
+  .steps {
+    display: flex; flex-direction: column; gap: 0;
+    position: relative;
+  }
+  .steps::before {
+    content: ''; position: absolute;
+    left: 24px; top: 48px; bottom: 48px;
+    width: 2px; background: rgba(224,122,58,0.15);
+  }
+  .step {
+    display: flex; gap: 2rem; align-items: flex-start;
+    padding: 24px 0;
+  }
+  .step-num {
+    width: 50px; height: 50px; border-radius: 50%;
+    background: var(--gradient); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.1rem; flex-shrink: 0;
+    position: relative; z-index: 1;
+  }
+  .step-content h3 {
+    font-size: 1.15rem; font-weight: 700;
+    color: var(--claude-dark); margin-bottom: 0.4rem;
+  }
+  .step-content p {
+    font-size: 0.9rem; color: var(--claude-muted);
+  }
+
+  /* ── PRICING ── */
+  .pricing {
+    max-width: 900px; margin: 0 auto 100px; padding: 0 2rem;
+  }
+  .pricing-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  .price-card {
+    background: #fff; border: 1px solid rgba(224,122,58,0.1);
+    border-radius: 16px; padding: 36px;
+    position: relative;
+  }
+  .price-card.featured {
+    background: var(--claude-dark); color: #fff;
+    border: 2px solid var(--claude-orange);
+  }
+  .price-card.featured::before {
+    content: 'MOST POPULAR';
+    position: absolute; top: -12px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--gradient); color: #fff;
+    font-size: 0.7rem; font-weight: 700;
+    padding: 4px 16px; border-radius: 50px;
+    letter-spacing: 0.08em;
+  }
+  .price-card h3 {
+    font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem;
+  }
+  .price-card .price {
+    font-size: 2.5rem; font-weight: 800; margin-bottom: 0.25rem;
+  }
+  .price-card .price .period {
+    font-size: 0.9rem; font-weight: 400;
+    color: var(--claude-muted);
+  }
+  .price-card.featured .price .period { color: rgba(255,255,255,0.4); }
+  .price-card .price .old {
+    text-decoration: line-through; font-size: 1.2rem;
+    color: var(--claude-muted); font-weight: 400; margin-right: 8px;
+  }
+  .price-card.featured .price .old { color: rgba(255,255,255,0.3); }
+  .price-card .desc {
+    font-size: 0.85rem; color: var(--claude-muted);
+    margin-bottom: 1.5rem;
+  }
+  .price-card.featured .desc { color: rgba(255,255,255,0.4); }
+  .price-features {
+    list-style: none; display: flex;
+    flex-direction: column; gap: 10px; margin-bottom: 2rem;
+  }
+  .price-features li {
+    font-size: 0.88rem; display: flex; align-items: center; gap: 8px;
+  }
+  .price-features li::before {
+    content: '✓'; color: var(--claude-orange); font-weight: 700;
+  }
+  .price-card.featured .price-features li { color: rgba(255,255,255,0.7); }
+  .btn-full {
+    display: block; width: 100%; text-align: center;
+    padding: 12px; border-radius: 10px;
+    font-weight: 600; font-size: 0.9rem;
+    cursor: pointer; transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-full.outline {
+    background: transparent; border: 2px solid rgba(224,122,58,0.3);
+    color: var(--claude-dark);
+  }
+  .btn-full.outline:hover { border-color: var(--claude-orange); }
+  .btn-full.solid {
+    background: var(--gradient); border: none; color: #fff;
+  }
+  .btn-full.solid:hover { box-shadow: 0 8px 24px rgba(224,122,58,0.35); }
+
+  /* ── WAITLIST / CTA ── */
+  .cta {
+    max-width: 700px; margin: 0 auto 80px; padding: 0 2rem;
+    text-align: center;
+  }
+  .cta h2 {
+    font-size: 2rem; font-weight: 800; color: var(--claude-dark);
+    margin-bottom: 0.5rem;
+  }
+  .cta h2 span { color: var(--claude-orange); }
+  .cta p {
+    color: var(--claude-muted); margin-bottom: 2rem;
+  }
+  .cta-form {
+    display: flex; gap: 10px; justify-content: center;
+    max-width: 440px; margin: 0 auto;
+  }
+  .cta-form input {
+    flex: 1; padding: 12px 18px; border-radius: 10px;
+    border: 2px solid rgba(224,122,58,0.15);
+    background: #fff; font-size: 0.9rem; font-family: inherit;
+    outline: none; transition: border 0.2s;
+  }
+  .cta-form input:focus { border-color: var(--claude-orange); }
+  .cta-form input::placeholder { color: var(--claude-muted); }
+
+  /* ── FOOTER ── */
+  footer {
+    max-width: 1200px; margin: 0 auto;
+    padding: 2rem; border-top: 1px solid rgba(224,122,58,0.1);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.82rem; color: var(--claude-muted);
+  }
+  footer a { color: var(--claude-muted); text-decoration: none; }
+  footer a:hover { color: var(--claude-dark); }
+  .footer-links { display: flex; gap: 2rem; }
+
+  /* ── INTERACTIVE CHAT ── */
+  .live-chat-section {
+    max-width: 800px; margin: 0 auto 100px; padding: 0 2rem;
+  }
+  .live-chat-box {
+    background: #fff; border-radius: 16px;
+    border: 1px solid rgba(224,122,58,0.12);
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(26,23,20,0.06);
+  }
+  .live-chat-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid rgba(224,122,58,0.08);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .live-chat-header .indicator {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #28c840; animation: pulse 2s infinite;
+  }
+  .live-chat-header span {
+    font-weight: 600; font-size: 0.9rem; color: var(--claude-dark);
+  }
+  .live-messages {
+    padding: 24px; min-height: 300px; max-height: 400px;
+    overflow-y: auto; display: flex; flex-direction: column; gap: 16px;
+  }
+  .live-msg {
+    display: flex; gap: 12px; animation: fadeUp 0.4s ease;
+  }
+  .live-msg.user { flex-direction: row-reverse; }
+  .live-msg .avatar {
+    width: 32px; height: 32px; border-radius: 8px;
+    flex-shrink: 0; display: flex; align-items: center;
+    justify-content: center; font-size: 0.75rem; font-weight: 700;
+  }
+  .live-msg.ai .avatar {
+    background: var(--gradient); color: #fff;
+  }
+  .live-msg.user .avatar {
+    background: rgba(224,122,58,0.12); color: var(--claude-orange);
+  }
+  .live-msg .bubble {
+    padding: 12px 16px; border-radius: 12px;
+    font-size: 0.9rem; line-height: 1.6; max-width: 75%;
+  }
+  .live-msg.ai .bubble {
+    background: var(--claude-cream);
+    color: var(--claude-text);
+    border-bottom-left-radius: 4px;
+  }
+  .live-msg.user .bubble {
+    background: var(--claude-orange); color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .live-input-area {
+    padding: 16px 24px;
+    border-top: 1px solid rgba(224,122,58,0.08);
+    display: flex; gap: 10px;
+  }
+  .live-input-area input {
+    flex: 1; padding: 12px 16px; border-radius: 12px;
+    border: 1px solid rgba(224,122,58,0.15);
+    background: var(--claude-cream); font-family: inherit;
+    font-size: 0.9rem; outline: none; transition: border 0.2s;
+  }
+  .live-input-area input:focus { border-color: var(--claude-orange); }
+  .live-input-area button {
+    background: var(--gradient); border: none;
+    border-radius: 12px; padding: 0 20px;
+    color: #fff; font-weight: 600; cursor: pointer;
+    font-size: 0.9rem; transition: all 0.2s;
+  }
+  .live-input-area button:hover { box-shadow: 0 4px 16px rgba(224,122,58,0.3); }
+  .typing-indicator {
+    display: flex; gap: 4px; padding: 8px 0;
+  }
+  .typing-indicator span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--claude-orange); opacity: 0.4;
+    animation: typing 1.4s infinite;
+  }
+  .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing {
+    0%,60%,100% { opacity: 0.4; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-4px); }
+  }
+  .suggestion-chips {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding: 0 24px 16px;
+  }
+  .chip {
+    padding: 8px 14px; border-radius: 50px;
+    background: rgba(224,122,58,0.08);
+    border: 1px solid rgba(224,122,58,0.15);
+    font-size: 0.8rem; color: var(--claude-orange);
+    cursor: pointer; transition: all 0.2s; font-weight: 500;
+  }
+  .chip:hover {
+    background: rgba(224,122,58,0.15);
+    border-color: var(--claude-orange);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .demo-body { grid-template-columns: 1fr; }
+    .demo-daw { display: none; }
+    .features-grid { grid-template-columns: 1fr; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .comp-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-icon">AC</div>
+      AbletonClaude
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#comparison">Compare</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#demo">Try It</a>
+      <a href="#" class="btn-primary">Get Early Access</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span> Now in Private Beta</div>
+  <h1>Produce music with<br><span>Claude in Ableton</span></h1>
+  <p>Control Ableton Live using natural language. Create chord progressions, melodies, mix entire tracks, learn music theory — all through conversation.</p>
+  <div class="hero-buttons">
+    <a href="#" class="btn-primary">Get Early Access — $29</a>
+    <a href="#demo" class="btn-secondary">Try the Demo ↓</a>
+  </div>
+</section>
+
+<!-- DEMO WINDOW -->
+<section class="demo-section">
+  <div class="demo-window">
+    <div class="demo-titlebar">
+      <span class="demo-dot r"></span>
+      <span class="demo-dot y"></span>
+      <span class="demo-dot g"></span>
+      <span>AbletonClaude — Session: Lo-Fi Chill Beat</span>
+    </div>
+    <div class="demo-body">
+      <div class="demo-chat">
+        <div class="demo-chat-header">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+          Claude
+        </div>
+        <div class="chat-messages">
+          <div class="msg user">Create a lo-fi chill beat at 82 BPM with jazzy chords and a vinyl crackle texture</div>
+          <div class="msg ai">
+            <div class="label">Claude</div>
+            Setting up your session at 82 BPM. I'll lay down a jazzy Rhodes progression in Dm7 → G7 → Cmaj7 → Am9, add a tape-saturated drum loop, layer in vinyl crackle FX, and sidechain the pads to the kick. Building 7 tracks…
+          </div>
+          <div class="msg user">The kick is a bit muddy. Can you clean up the low end and add some swing?</div>
+          <div class="msg ai">
+            <div class="label">Claude</div>
+            Done. I've high-passed the kick at 35Hz, added a subtle 60Hz boost for punch, applied 62% swing to the drums, and side-chained the bass to avoid frequency clashing. The low end should feel tighter now.
+          </div>
+        </div>
+        <div class="chat-input-bar">
+          <input type="text" placeholder="Describe what you want to create…">
+          <button>→</button>
+        </div>
+      </div>
+      <div class="demo-daw">
+        <div class="daw-header">
+          <span>Arrangement View</span>
+          <span class="daw-bpm">82 BPM · Dm</span>
+        </div>
+        <div class="track-row">
+          <span class="track-label">Drums</span>
+          <div class="track-bar track-drums"><div class="fill"></div></div>
+        </div>
+        <div class="track-row">
+          <span class="track-label">Bass</span>
+          <div class="track-bar track-bass"><div class="fill"></div></div>
+        </div>
+        <div class="track-row">
+          <span class="track-label">Rhodes</span>
+          <div class="track-bar track-keys"><div class="fill"></div></div>
+        </div>
+        <div class="track-row">
+          <span class="track-label">Melody</span>
+          <div class="track-bar track-melody"><div class="fill"></div></div>
+        </div>
+        <div class="track-row">
+          <span class="track-label">Pad</span>
+          <div class="track-bar track-pad"><div class="fill"></div></div>
+        </div>
+        <div class="track-row">
+          <span class="track-label">Vinyl FX</span>
+          <div class="track-bar track-fx"><div class="fill"></div></div>
+        </div>
+        <div class="track-row">
+          <span class="track-label">Vocal Chop</span>
+          <div class="track-bar track-vocals"><div class="fill"></div></div>
+        </div>
+        <div class="daw-transport">
+          <button class="transport-btn transport-play">▶</button>
+          <button class="transport-btn transport-stop">■</button>
+          <span class="transport-time">0:00 / 2:48</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="comparison" id="comparison">
+  <div class="comparison-card">
+    <h2>Why <span>AbletonClaude</span> over the competition?</h2>
+    <p>Built with Claude's reasoning — not just pattern matching.</p>
+    <div class="comp-grid">
+      <div class="comp-col-header them">Others (GPT-based)</div>
+      <div class="comp-col-header us">AbletonClaude</div>
+
+      <div class="comp-row"><span class="check">✓</span> Basic MIDI generation</div>
+      <div class="comp-row ours"><span class="check">✓</span> Advanced MIDI with theory-aware voicing</div>
+
+      <div class="comp-row"><span class="check">✓</span> Chord progressions</div>
+      <div class="comp-row ours"><span class="check">✓</span> Context-aware progressions + analysis</div>
+
+      <div class="comp-row"><span class="x">✗</span> No mixing assistance</div>
+      <div class="comp-row ours"><span class="check">✓</span> Full mixing & mastering chain</div>
+
+      <div class="comp-row"><span class="x">✗</span> No music theory explanations</div>
+      <div class="comp-row ours"><span class="check">✓</span> Teaches theory as it produces</div>
+
+      <div class="comp-row"><span class="x">✗</span> No arrangement suggestions</div>
+      <div class="comp-row ours"><span class="check">✓</span> Arrangement & structure advisor</div>
+
+      <div class="comp-row"><span class="x">✗</span> No reference track analysis</div>
+      <div class="comp-row ours"><span class="check">✓</span> Analyze and match any reference</div>
+
+      <div class="comp-row"><span class="check">✓</span> Single DAW support</div>
+      <div class="comp-row ours"><span class="check">✓</span> Multi-DAW roadmap (Logic, FL, Pro Tools)</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-label">Features</div>
+  <h2 class="section-title">Everything you need, and more</h2>
+  <p class="section-sub">A desktop app that connects directly to Ableton Live. Type what you want, understand why it works.</p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">💬</div>
+      <h3>Natural Language Control</h3>
+      <p>Chat with Claude to create tracks, add effects, tweak parameters — just describe what you want and watch it happen in real time.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎹</div>
+      <h3>Chords, Melodies & MIDI</h3>
+      <p>Generate full chord progressions, counter-melodies, bass lines, arpeggios, and intricate MIDI patterns with music-theory-aware voicing.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎛️</div>
+      <h3>Full DAW Control</h3>
+      <p>Manage tracks, effects, sends, automation, routing, and playback — all through the chat interface. No menu diving required.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎓</div>
+      <h3>Music Theory Tutor</h3>
+      <p>Learn as you produce. Claude explains why certain chords work, what makes a progression resolve, and how scales relate — in plain English.</p>
+      <span class="tag tag-exclusive">EXCLUSIVE</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔊</div>
+      <h3>Mixing & Mastering</h3>
+      <p>Get EQ, compression, stereo width, and loudness suggestions. Claude analyzes your mix and applies corrections intelligently.</p>
+      <span class="tag tag-exclusive">EXCLUSIVE</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📐</div>
+      <h3>Arrangement Advisor</h3>
+      <p>Stuck on song structure? Claude suggests intros, builds, drops, breakdowns, and transitions tailored to your genre and energy.</p>
+      <span class="tag tag-exclusive">EXCLUSIVE</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎧</div>
+      <h3>Reference Track Analysis</h3>
+      <p>Drop a reference track and Claude breaks down its key, tempo, structure, mix balance, and tonal character — then helps you match it.</p>
+      <span class="tag tag-exclusive">EXCLUSIVE</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎨</div>
+      <h3>Sound Design</h3>
+      <p>Describe the sound you hear in your head — Claude designs patches and presets across Wavetable, Operator, Analog, and third-party synths.</p>
+      <span class="tag tag-new">NEW</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Real-time Session Sync</h3>
+      <p>Watch your Ableton session update live as Claude creates and modifies your project. Every change is non-destructive and fully undoable.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🧩</div>
+      <h3>Plugin Recommendations</h3>
+      <p>Claude knows your plugin library and suggests the right tools for the job — no more scrolling through hundreds of presets.</p>
+      <span class="tag tag-exclusive">EXCLUSIVE</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔁</div>
+      <h3>Genre-Aware Production</h3>
+      <p>From lo-fi hip hop to techno to orchestral — Claude adapts its suggestions, sound choices, and mixing approach to your genre.</p>
+      <span class="tag tag-exclusive">EXCLUSIVE</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💻</div>
+      <h3>Native Desktop App</h3>
+      <p>Runs alongside Ableton with a clean, minimal interface. macOS and Windows. No browser tabs, no latency, no distractions.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works">
+  <div class="section-label">How It Works</div>
+  <h2 class="section-title">Three steps to your next track</h2>
+  <p class="section-sub">No setup headaches. Install, connect, create.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h3>Install & Connect</h3>
+        <p>Download the desktop app, open Ableton Live, and AbletonClaude automatically detects and connects to your session.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h3>Describe Your Vision</h3>
+        <p>Type what you want in natural language: "Create an ambient pad in F# minor with slow filter movement" — Claude handles the rest.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h3>Iterate & Learn</h3>
+        <p>Refine your track through conversation. Ask Claude to explain its choices, try alternatives, or teach you the theory behind the music.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="section-label">Pricing</div>
+  <h2 class="section-title">Simple, fair pricing</h2>
+  <p class="section-sub">Pay once during beta. No subscriptions, no hidden fees.</p>
+
+  <div class="pricing-grid">
+    <div class="price-card">
+      <h3>Starter</h3>
+      <div class="price">Free</div>
+      <p class="desc">Try before you buy. Limited features.</p>
+      <ul class="price-features">
+        <li>5 chat messages per day</li>
+        <li>Basic chord generation</li>
+        <li>Single track control</li>
+        <li>Community support</li>
+      </ul>
+      <a href="#" class="btn-full outline">Start Free</a>
+    </div>
+    <div class="price-card featured">
+      <h3>Producer</h3>
+      <div class="price"><span class="old">$149</span>$29 <span class="period">/ lifetime</span></div>
+      <p class="desc">Everything. Early beta pricing — goes up soon.</p>
+      <ul class="price-features">
+        <li>Unlimited chat messages</li>
+        <li>All 12 features unlocked</li>
+        <li>Mixing & mastering assistant</li>
+        <li>Music theory tutor</li>
+        <li>Reference track analysis</li>
+        <li>Priority support & updates</li>
+      </ul>
+      <a href="#" class="btn-full solid">Get Early Access</a>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE CHAT DEMO -->
+<section class="live-chat-section" id="demo">
+  <div class="section-label">Interactive Demo</div>
+  <h2 class="section-title">Try it right now</h2>
+  <p class="section-sub">Ask Claude anything about music production. This is a simulated demo of the chat experience.</p>
+
+  <div class="live-chat-box">
+    <div class="live-chat-header">
+      <span class="indicator"></span>
+      <span>Claude is ready to produce</span>
+    </div>
+    <div class="live-messages" id="chatMessages">
+      <div class="live-msg ai">
+        <div class="avatar">AC</div>
+        <div class="bubble">Hey! I'm your AI music production assistant powered by Claude. I can help you create beats, design sounds, write chord progressions, mix tracks, and explain music theory. What would you like to work on?</div>
+      </div>
+    </div>
+    <div class="suggestion-chips" id="chips">
+      <span class="chip" onclick="sendChip(this)">Create a trap beat at 140 BPM</span>
+      <span class="chip" onclick="sendChip(this)">Explain the circle of fifths</span>
+      <span class="chip" onclick="sendChip(this)">Help me mix my vocals</span>
+      <span class="chip" onclick="sendChip(this)">Design a warm analog pad</span>
+    </div>
+    <div class="live-input-area">
+      <input type="text" id="chatInput" placeholder="Ask about music production, theory, mixing…" onkeypress="if(event.key==='Enter')sendMessage()">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <h2>Coming soon for <span>Logic Pro, FL Studio & Pro Tools</span></h2>
+  <p>Enter your email to get notified when we add support for your DAW.</p>
+  <div class="cta-form">
+    <input type="email" placeholder="you@example.com">
+    <a href="#" class="btn-primary" style="white-space:nowrap;">Join Waitlist</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo" style="font-size:0.9rem;">
+    <div class="logo-icon" style="width:28px;height:28px;font-size:11px;">AC</div>
+    AbletonClaude
+  </div>
+  <div class="footer-links">
+    <a href="#">Features</a>
+    <a href="#">Contact</a>
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+  </div>
+  <span>© 2026 AbletonClaude</span>
+</footer>
+
+<script>
+const responses = {
+  "trap": "Let's build a hard-hitting trap beat! I'll set the tempo to 140 BPM in Cm.\n\nHere's what I'm creating:\n• 808 sub-bass pattern with pitch slides on the 1 and 3\n• Crispy hi-hat rolls with 1/32 note triplet variations\n• Punchy kick on beats 1 and 3 with a tight 50ms decay\n• Snare/clap layered on 2 and 4 with reverb tail\n• Dark atmospheric pad for texture\n\nThe 808 pattern uses Cm → A♭ → B♭ → G for that moody trap vibe. Want me to add an arpeggio melody on top?",
+
+  "circle": "The Circle of Fifths is one of the most powerful tools in music theory — think of it as a map of how all 12 keys relate to each other.\n\nStarting from C and moving clockwise, each step up is a perfect fifth: C → G → D → A → E → B → F♯/G♭ → D♭ → A♭ → E♭ → B♭ → F → back to C.\n\nWhy it matters for production:\n• Adjacent keys sound great together (easy key changes)\n• It tells you which chords are \"in key\" — for example, in C major, the chords one step away (G and F) are your dominant and subdominant\n• It helps you find relative minor keys (Am is C's relative minor)\n\nWant me to generate a chord progression that demonstrates movement around the circle?",
+
+  "mix": "Let's clean up those vocals! Here's my approach:\n\n1. **Subtractive EQ first**: High-pass at 80Hz to remove rumble, cut 250-400Hz if they sound boxy\n2. **Compression**: Fast attack (5ms), medium release (80ms), ratio 3:1 — this tames peaks while keeping dynamics natural\n3. **De-essing**: Targeting 5-8kHz to smooth out harsh sibilance\n4. **Tonal EQ**: Gentle boost at 3kHz for presence, air shelf at 12kHz\n5. **Reverb**: Short plate (1.2s decay) blended at -18dB for space without drowning the vocal\n6. **Delay**: 1/8 note ping-pong at -24dB for subtle width\n\nI'd set these up as a chain on the vocal track in Ableton. Should I apply this to your session?",
+
+  "pad": "I'll design a warm analog pad using Ableton's Analog synth:\n\n• **Oscillator 1**: Saw wave, slight detune (+7 cents) for warmth\n• **Oscillator 2**: Square wave, -12 semitones for body, detune -5 cents\n• **Filter**: Low-pass at 2.4kHz with slow LFO modulation (0.3Hz, depth 30%) — this creates that gentle breathing movement\n• **Amp envelope**: Attack 800ms, Decay 2s, Sustain 75%, Release 3s\n• **Effects chain**: Chorus (rate 0.5Hz, depth 40%) → Reverb (hall, 4s decay, 35% wet) → Subtle saturation for harmonic warmth\n\nThe key is the slow filter movement combined with the detuned oscillators — that's what gives it that vintage, warm character. Want me to load this into your session?"
+};
+
+function getResponse(text) {
+  const lower = text.toLowerCase();
+  if (lower.includes('trap') || lower.includes('beat') || lower.includes('bpm') || lower.includes('drum') || lower.includes('hip hop') || lower.includes('hip-hop')) return responses.trap;
+  if (lower.includes('circle') || lower.includes('fifth') || lower.includes('theory') || lower.includes('scale') || lower.includes('key')) return responses.circle;
+  if (lower.includes('mix') || lower.includes('vocal') || lower.includes('eq') || lower.includes('compress') || lower.includes('master')) return responses.mix;
+  if (lower.includes('pad') || lower.includes('synth') || lower.includes('sound design') || lower.includes('analog') || lower.includes('design')) return responses.pad;
+
+  return "Great question! In a full session, I'd analyze your Ableton project and give you a detailed, tailored response. This demo covers a few topics — try asking about trap beats, music theory, vocal mixing, or sound design to see me in action!\n\nIn the real app, I can control every parameter in your Ableton session, generate MIDI, adjust your mix, and teach you the theory behind every decision.";
+}
+
+function addMessage(text, isUser) {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `live-msg ${isUser ? 'user' : 'ai'}`;
+  div.innerHTML = `
+    <div class="avatar">${isUser ? 'You' : 'AC'}</div>
+    <div class="bubble">${text.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function addTyping() {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'live-msg ai';
+  div.id = 'typing';
+  div.innerHTML = `
+    <div class="avatar">AC</div>
+    <div class="bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing');
+  if (el) el.remove();
+}
+
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+
+  document.getElementById('chips').style.display = 'none';
+  addMessage(text, true);
+  addTyping();
+
+  const delay = 800 + Math.random() * 1200;
+  setTimeout(() => {
+    removeTyping();
+    addMessage(getResponse(text), false);
+  }, delay);
+}
+
+function sendChip(el) {
+  document.getElementById('chatInput').value = el.textContent;
+  sendMessage();
+}
+</script>
+</body>
+</html>
